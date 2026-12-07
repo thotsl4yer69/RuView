@@ -14916,7 +14916,15 @@ async fn main() {
             );
             mcfg.privacy_mode = args.privacy_mode;
             let mcfg = std::sync::Arc::new(mcfg);
-            match mcfg.validate() {
+            // ADR-115 §3.9: plaintext to a non-loopback broker is a WARN advisory
+            // (`MqttConfigError::is_fatal` == false) unless RUVIEW_MQTT_STRICT_TLS=1.
+            let strict_tls = std::env::var("RUVIEW_MQTT_STRICT_TLS").as_deref() == Ok("1");
+            let verdict = mcfg.startup_check(strict_tls).map(|advisory| {
+                if let Some(e) = advisory {
+                    tracing::warn!("MQTT: {e}");
+                }
+            });
+            match verdict {
                 Ok(()) => {
                     let node_id = mcfg.client_id.clone();
                     let builder = mqtt::publisher::OwnedDiscoveryBuilder {

@@ -157,6 +157,23 @@ impl MqttConfig {
     }
 }
 
+impl MqttConfig {
+    /// Startup gate used by `main`: `Err` blocks the publisher, `Ok(Some(_))`
+    /// is an advisory to log at WARN before starting, `Ok(None)` is clean.
+    /// `strict_tls` (env `RUVIEW_MQTT_STRICT_TLS=1`) promotes the ADR-115 §3.9
+    /// plaintext advisory to fatal, matching `security::audit`.
+    pub fn startup_check(
+        &self,
+        strict_tls: bool,
+    ) -> Result<Option<MqttConfigError>, MqttConfigError> {
+        match self.validate() {
+            Ok(()) => Ok(None),
+            Err(e) if !e.is_fatal() && !strict_tls => Ok(Some(e)),
+            Err(e) => Err(e),
+        }
+    }
+}
+
 /// Read the persisted client id from `<data_dir>/mqtt_client_id`, or create
 /// one (`wifi-densepose-<8 hex>`, 23 bytes — the MQTT 3.1.1 guaranteed
 /// maximum). The file is untrusted input: a missing, empty or malformed id
@@ -316,6 +333,30 @@ mod tests {
         let err = cfg.validate().unwrap_err();
         assert!(matches!(err, MqttConfigError::PlaintextOnPublicHost { .. }));
         assert!(!err.is_fatal(), "v0.7.0 should warn, not block (ADR-115 §3.9)");
+    }
+
+    #[test]
+    fn startup_check_plaintext_public_starts_with_advisory() {
+        let cfg = MqttConfig::from_args(&parse(&["--mqtt-host", "192.168.1.143"]));
+        let adv = cfg.startup_check(false).expect("advisory must not block startup");
+        assert!(matches!(adv, Some(MqttConfigError::PlaintextOnPublicHost { .. })));
+    }
+
+    #[test]
+    fn startup_check_plaintext_public_strict_blocks() {
+        let cfg = MqttConfig::from_args(&parse(&["--mqtt-host", "192.168.1.143"]));
+        assert!(matches!(
+            cfg.startup_check(true),
+            Err(MqttConfigError::PlaintextOnPublicHost { .. })
+        ));
+    }
+
+    #[test]
+    fn startup_check_localhost_clean_and_fatal_still_fatal() {
+        let cfg = MqttConfig::from_args(&parse(&[]));
+        assert!(matches!(cfg.startup_check(true), Ok(None)));
+        let bad = MqttConfig::from_args(&parse(&["--mqtt-port", "0"]));
+        assert!(matches!(bad.startup_check(false), Err(MqttConfigError::InvalidPort(0))));
     }
 
     #[test]
