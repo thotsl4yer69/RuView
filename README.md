@@ -1,6 +1,12 @@
 # MAZLABZ RuView app repository
 
-Add this repository in Home Assistant (Settings > Apps > App store > ⋮ > Repositories), then install **RuView**.
+In Home Assistant go to Settings > Apps > App store > ⋮ > Repositories, add
+
+```
+https://github.com/thotsl4yer69/RuView#ha-app
+```
+
+then install **RuView**. The `#ha-app` suffix selects this branch; the app is built on the HA host from `ruview/Dockerfile`.
 
 ## Test
 

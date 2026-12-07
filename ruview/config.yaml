@@ -2,7 +2,7 @@ name: RuView
 version: "0.9.6-1"
 slug: ruview
 description: WiFi CSI presence sensing (RuView) with Home Assistant MQTT discovery. Local only, privacy mode on by default.
-url: https://github.com/thotsl4yer69/ruview-ha-app
+url: https://github.com/thotsl4yer69/RuView/tree/ha-app
 arch:
   - aarch64
   - amd64
