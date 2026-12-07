@@ -6,8 +6,8 @@ WiFi presence sensing for Home Assistant. ESP32 nodes measure how people disturb
 
 1. Install the **Mosquitto broker** app. RuView finds it automatically; without it you still get the panel but no entities.
 2. Set **Allowed node addresses** to your nodes' IPs or LAN range (default `192.168.1.0/24`), then start the app.
-3. Point each ESP32 node at this Home Assistant host, UDP port **5005** (RuView's `provision.py --target-ip <ha-ip>`).
-4. Entities appear under **Settings > Devices > MQTT** as `RuView node …`. Rename each device to its room (for example `RuView Lounge`) and accept the entity ID rename. KEEP's presence package expects `binary_sensor.ruview_<room>_presence`.
+3. Add each ESP32-S3 or C6 node with the KEEP node tool (`phase4-presence/ruview-nodes` in the KEEP pack): plug it into a PC, run **Add RuView node**, pick the room. It flashes the firmware, points the node at this Home Assistant on UDP port **5005**, and files the node under that room as `RuView <Room> node <N>`.
+4. To do it by hand instead: flash RuView firmware, run RuView's `provision.py --target-ip <ha-ip> --node-id <N>`, then put the `RuView node …` device (Settings > Devices > MQTT) in its area.
 
 ## Privacy
 
@@ -18,3 +18,4 @@ Privacy mode is **on** by default: heart rate, breathing rate and pose never lea
 - The sensing server listens on loopback only. The panel is reachable only through Home Assistant's ingress, and UDP frames are accepted only from the allowed addresses.
 - RuView's server refuses plaintext MQTT to any broker but localhost, so the app relays it over loopback to Mosquitto inside Home Assistant's internal network.
 - State (client ID, learned baselines, models) lives in the app's data folder and survives updates.
+- RuView 0.9.6 keeps re-publishing a node's last reading after the node goes quiet, without marking it offline. KEEP's `keep_rooms.yaml` checks each reading's timestamp so a dead node stops counting; other dashboards may show the old values.
