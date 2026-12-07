@@ -2,7 +2,7 @@
 FROM ghcr.io/ruvnet/wifi-densepose:v0.9.6-beta.1@sha256:cc6ff031d66c04ea6cd652a629ee8d974bda226215d224117f36f5fc33eefdaa AS ruview
 
 FROM ghcr.io/home-assistant/base-debian:trixie-2026.11.1
-LABEL org.opencontainers.image.source="https://github.com/thotsl4yer69/ruview-ha-app" \
+LABEL org.opencontainers.image.source="https://github.com/thotsl4yer69/RuView/tree/ha-app" \
       org.opencontainers.image.title="RuView for Home Assistant" \
       org.opencontainers.image.licenses="MIT"
 RUN apt-get update \
