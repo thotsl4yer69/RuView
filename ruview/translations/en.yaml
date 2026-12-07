@@ -1,0 +1,21 @@
+configuration:
+  source:
+    name: CSI source
+    description: esp32 listens for the RuView ESP32 nodes on 5005/udp. simulated sends test data (no hardware needed).
+  udp_allow:
+    name: Allowed node addresses
+    description: IP addresses or ranges (CIDR) allowed to send CSI frames. Leave empty to accept none.
+  privacy_mode:
+    name: Privacy mode
+    description: Keeps heart rate, breathing rate and pose out of Home Assistant. Presence, motion and person count still work.
+  mqtt_client_id:
+    name: MQTT client ID
+    description: Optional. Prefixes every device id in Home Assistant. Leave empty to keep the one generated on first start.
+  node_positions:
+    name: Node positions
+    description: Optional "x,y,z;x,y,z" positions of the nodes, in metres, for multi-node fusion.
+  log_level:
+    name: Log level
+    description: How much the sensing server writes to the log.
+network:
+  5005/udp: CSI frames from the ESP32 nodes

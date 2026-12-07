@@ -1,0 +1,12 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+mapfile -d '' -t args < /run/ruview/args
+RUST_LOG="$(cat /run/ruview/log_level)"
+export RUST_LOG
+export MODELS_DIR=/data/ruview/models
+if [[ -f /run/ruview/mqtt_password ]]; then
+    MQTT_PASSWORD="$(cat /run/ruview/mqtt_password)"
+    export MQTT_PASSWORD
+fi
+cd /data/ruview || exit 1
+exec /app/sensing-server "${args[@]}"

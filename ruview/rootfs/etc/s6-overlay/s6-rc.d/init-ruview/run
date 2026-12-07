@@ -1,0 +1,51 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# Turns the app options and the Supervisor's MQTT service into sensing-server arguments.
+set -e
+mkdir -p /data/ruview/models /run/ruview
+chmod 700 /run/ruview
+
+args=(--source "$(bashio::config source)" --tick-ms 100 --ui-path /app/ui
+      --http-port 3000 --ws-port 3001 --bind-addr 127.0.0.1
+      --data-dir /data/ruview --activity-state /data/ruview/activity.json --no-mdns)
+
+if bashio::config.true privacy_mode; then
+    args+=(--privacy-mode)
+else
+    bashio::log.warning "Privacy mode is OFF: heart rate, breathing rate and pose go to Home Assistant."
+fi
+
+allow=$(bashio::config 'udp_allow | join(",")')
+if [[ -n "${allow}" ]]; then
+    args+=(--udp-bind 0.0.0.0 --udp-allow "${allow}")
+    bashio::log.info "Accepting CSI frames on 5005/udp from ${allow}"
+else
+    bashio::log.warning "udp_allow is empty: no ESP32 node can reach this app."
+fi
+if bashio::config.has_value mqtt_client_id; then
+    args+=(--mqtt-client-id "$(bashio::config mqtt_client_id)")
+fi
+if bashio::config.has_value node_positions; then
+    args+=(--node-positions "$(bashio::config node_positions)")
+fi
+
+rm -f /run/ruview/broker /run/ruview/mqtt_password
+# Asked directly rather than through bashio::services, which stops the app when the
+# Supervisor answers "no MQTT service"; this app is still useful without a broker.
+mqtt=""
+if mqtt=$(curl -fsS --max-time 10 -H "Authorization: Bearer ${SUPERVISOR_TOKEN:-}" http://supervisor/services/mqtt 2>/dev/null) \
+        && [[ "$(jq -r '.result' <<< "${mqtt}")" == "ok" ]]; then
+    host=$(jq -r '.data.host' <<< "${mqtt}")
+    port=$(jq -r '.data.port' <<< "${mqtt}")
+    # sensing-server refuses plaintext MQTT to anything but localhost, so it talks to a
+    # loopback relay; the relay forwards inside the Supervisor network to Mosquitto.
+    printf '%s\n%s\n' "${host}" "${port}" > /run/ruview/broker
+    ( umask 077; jq -j '.data.password // ""' <<< "${mqtt}" > /run/ruview/mqtt_password )
+    args+=(--mqtt --mqtt-host 127.0.0.1 --mqtt-port 1883 --mqtt-username "$(jq -r '.data.username // ""' <<< "${mqtt}")")
+    bashio::log.info "MQTT discovery on via ${host}"
+else
+    bashio::log.warning "No MQTT broker found: install Mosquitto to get Home Assistant entities. The panel still works."
+fi
+
+printf '%s\0' "${args[@]}" > /run/ruview/args
+bashio::config log_level > /run/ruview/log_level

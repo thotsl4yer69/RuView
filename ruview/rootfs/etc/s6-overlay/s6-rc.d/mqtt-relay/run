@@ -1,0 +1,7 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+if [[ ! -f /run/ruview/broker ]]; then
+    exec sleep infinity
+fi
+mapfile -t broker < /run/ruview/broker
+exec socat TCP-LISTEN:1883,bind=127.0.0.1,reuseaddr,fork "TCP:${broker[0]}:${broker[1]}"
