@@ -17,5 +17,20 @@ configuration:
   log_level:
     name: Log level
     description: How much the sensing server writes to the log.
+  wifi_ssid:
+    name: WiFi name
+    description: The 2.4 GHz WiFi network new nodes join. Used by the Add a node page.
+  wifi_password:
+    name: WiFi password
+    description: Written into each node you add. Stays in this app's settings.
+  firmware:
+    name: Node firmware
+    description: RuView firmware installed on new nodes. 0.8.8 is the stable release; 0.8.16 is a prerelease.
+  node_target_ip:
+    name: Home Assistant address for nodes
+    description: Optional. Where nodes send their data. Leave empty to use this machine's LAN address.
+  all_entities:
+    name: Keep elder-care alerts
+    description: Off turns off the possible-distress, inactivity, no-movement and fall-risk entities on new nodes, which fire on normal family life.
 network:
   5005/udp: CSI frames from the ESP32 nodes

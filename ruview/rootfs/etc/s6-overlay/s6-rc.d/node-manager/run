@@ -1,0 +1,5 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# The "Add a node" page (ingress /nodes/). Needs the Supervisor token for HA's websocket.
+export KEEP_OPTIONS=/data/options.json KEEP_NODES_STATE=/data/keep-nodes.json KEEP_FIRMWARE_DIR=/usr/share/keep/firmware XDG_CACHE_HOME=/tmp/keep-cache
+exec /opt/keep/bin/python /usr/share/keep/nodes/node_manager.py

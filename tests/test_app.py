@@ -153,7 +153,7 @@ async def browser_checks():
             ws_urls.append(ws.url)
             ws.on("framereceived", lambda f: frames.append(1))
         page.on("websocket", on_ws)
-        await page.goto(f"http://127.0.0.1:{HOST_PORT}{BASE}/")  # follows the redirect into ui/
+        await page.goto(f"http://127.0.0.1:{HOST_PORT}{BASE}/ui/")
         await page.wait_for_timeout(8000)
         await page.screenshot(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "panel.png"))
         base_attr = await page.evaluate("document.querySelector('script[data-base]').getAttribute('data-base')")
@@ -190,7 +190,13 @@ def main():
             loc = None
         except urllib.error.HTTPError as e:
             loc = e.headers.get("Location")
-        check("panel root redirects relatively into ui/", loc == "ui/", loc)
+        check("panel root redirects relatively into nodes/ (the Add a node page)", loc == "nodes/", loc)
+        st_n, nodes_page = http(f"{BASE}/nodes/")
+        check("Add a node page served through ingress", st_n == 200 and "Add a node" in nodes_page and "../ui/" in nodes_page)
+        st_api = wait_for(lambda: http(f"{BASE}/nodes/api/state")[0] == 200, timeout=30)
+        check("node manager API answers through ingress", st_api)
+        nm_logs = subprocess.run(["docker", "exec", "rv-app", "ls", "/usr/share/keep/firmware"], capture_output=True, text=True).stdout
+        check("all six firmware bundles baked into the image", len(nm_logs.split()) == 6, nm_logs.split())
         status, body = http(f"{BASE}/ui/")
         check("page carries the ingress shim", f'src="{BASE}/keep-ingress-shim.js" data-base="{BASE}"' in body)
         st_js, js = http(f"{BASE}/keep-ingress-shim.js")

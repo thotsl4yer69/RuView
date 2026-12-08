@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RuView nodes</title>
+<link rel="stylesheet" href="/local/keep/keep-fonts.css" onerror="this.remove()">
+<style>
+  :root {
+    --bg: #EEF0EA; --card: #FFFFFF; --soft: #F7F8F4; --line: #E2E6DE; --ink: #1F2A24; --muted: #56625A;
+    --accent: #2F6B4F; --accent-bg: #DCEBDF; --accent-fg: #1F4A36; --warn: #B7791F; --warn-bg: #FBF1DE;
+    --bad: #B4443A; --bad-bg: #F8E3E0; --icon-off: #E5E8E1;
+    --head: 'Manrope Variable', Manrope, system-ui, sans-serif; --body: 'Inter Variable', Inter, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121613; --card: #1E2420; --soft: #1A1F1C; --line: #2C342F; --ink: #E8ECE7; --muted: #A8B3AA;
+      --accent: #7CC09A; --accent-bg: #1F3A2B; --accent-fg: #B8E3C8; --warn: #E0A43A; --warn-bg: #3A2F1A;
+      --bad: #E58A80; --bad-bg: #3A2220; --icon-off: #2A322D; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--body); }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+  h1 { font: 800 26px/1.15 var(--head); margin: 0; letter-spacing: -0.01em; }
+  h2 { font: 700 17px/1.2 var(--head); margin: 0 0 12px; }
+  .sub { color: var(--muted); margin-top: 4px; }
+  a.live { color: var(--accent); text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .card { background: var(--card); border-radius: 20px; padding: 20px; margin-bottom: 16px; }
+  .callout { display: flex; gap: 12px; align-items: flex-start; background: var(--warn-bg); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+  .callout b { display: block; }
+  .empty { display: flex; gap: 14px; align-items: center; padding: 18px; border: 2px dashed var(--line); border-radius: 16px; color: var(--muted); }
+  .pulse { width: 12px; height: 12px; flex: none; border-radius: 50%; background: var(--accent); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 70% { box-shadow: 0 0 0 12px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .board { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--soft); margin-bottom: 14px; }
+  .board .ic, .row .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-bg); color: var(--accent-fg); flex: none; }
+  .board.bad .ic { background: var(--bad-bg); color: var(--bad); }
+  .board .t { font-weight: 700; }
+  .board .s { color: var(--muted); font-size: 13px; }
+  .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 4px 0 16px; }
+  .rooms button { border: 2px solid transparent; background: var(--soft); color: var(--ink); border-radius: 14px; padding: 12px; font: 600 14px var(--body); text-align: left; cursor: pointer; }
+  .rooms button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-bg); color: var(--accent-fg); }
+  .go { width: 100%; border: 0; border-radius: 14px; padding: 14px; font: 700 16px var(--head); background: var(--accent); color: #fff; cursor: pointer; }
+  .go:disabled { opacity: 0.45; cursor: default; }
+  @media (prefers-color-scheme: dark) { .go { color: #10261A; } }
+  ol.steps { list-style: none; margin: 0; padding: 0; }
+  ol.steps li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; }
+  .dot { width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; margin-top: 1px; }
+  .s-ok .dot { background: var(--accent-bg); color: var(--accent-fg); }
+  .s-warn .dot { background: var(--warn-bg); color: var(--warn); }
+  .s-fail .dot { background: var(--bad-bg); color: var(--bad); }
+  .s-run .dot { border: 3px solid var(--accent-bg); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .s-fail { color: var(--bad); font-weight: 600; }
+  .bar { height: 8px; border-radius: 8px; background: var(--soft); overflow: hidden; margin: 2px 0 6px 32px; }
+  .bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width 0.4s; }
+  .result { margin-top: 14px; display: flex; gap: 10px; }
+  .result button { flex: 1; border: 0; border-radius: 12px; padding: 12px; font: 600 14px var(--body); cursor: pointer; background: var(--soft); color: var(--ink); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .row.off .ic { background: var(--icon-off); color: var(--warn); }
+  .row .main { flex: 1; min-width: 0; }
+  .row .name { font-weight: 700; }
+  .row .meta { color: var(--muted); font-size: 13px; }
+  .bars { display: flex; align-items: flex-end; gap: 2px; height: 16px; }
+  .bars span { width: 4px; border-radius: 2px; background: var(--line); }
+  .bars span.on { background: var(--accent); }
+  select { border: 1px solid var(--line); border-radius: 10px; padding: 7px 8px; background: var(--soft); color: var(--ink); font: 13px var(--body); max-width: 140px; }
+  .err { color: var(--bad); }
+  svg { width: 20px; height: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>RuView nodes</h1>
+      <div class="sub">WiFi presence sensors. A room can have one or several.</div>
+    </div>
+    <a class="live" href="../ui/">Live view &rarr;</a>
+  </header>
+
+  <section class="card" id="add">
+    <h2>Add a node</h2>
+    <div id="addBody"></div>
+  </section>
+
+  <section class="card">
+    <h2>Your nodes</h2>
+    <div id="nodes"></div>
+  </section>
+</main>
+<script>
+"use strict";
+const ICON = {
+  chip: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3v2H7a2 2 0 0 0-2 2v2H3v2h2v2H3v2h2v2a2 2 0 0 0 2 2h2v2h2v-2h2v2h2v-2h2a2 2 0 0 0 2-2v-2h2v-2h-2v-2h2V9h-2V7a2 2 0 0 0-2-2h-2V3h-2v2h-2V3H9Zm-2 4h10v10H7V7Zm2 2v6h6V9H9Z"/></svg>',
+  wifi: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21 1 8.5A16.6 16.6 0 0 1 12 4.5a16.6 16.6 0 0 1 11 4L12 21Z" opacity=".25"/><path d="M12 21 5.7 13.9A9.4 9.4 0 0 1 12 11.5c2.4 0 4.6.9 6.3 2.4L12 21Z"/></svg>',
+  off: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.3 3.7 3.7 2.3l18 18-1.4 1.4-3.6-3.6L12 21 1 8.5a16.5 16.5 0 0 1 4.6-3.1L2.3 3.7ZM12 4.5a16.6 16.6 0 0 1 11 4l-4.7 5.4L7.9 3.5c1.3-.6 2.7-1 4.1-1Z"/></svg>',
+};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let S = null, room = null, busy = false, lastJobKey = "";
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const j = await r.json().catch(() => ({ error: "No answer from the app." }));
+  if (!r.ok && !j.error) j.error = `HTTP ${r.status}`;
+  return j;
+}
+
+function bars(rssi) {
+  if (rssi == null) return "";
+  const n = rssi >= -60 ? 4 : rssi >= -67 ? 3 : rssi >= -75 ? 2 : 1;
+  return `<div class="bars" title="${Math.round(rssi)} dBm">${[1, 2, 3, 4].map((k) => `<span class="${k <= n ? "on" : ""}" style="height:${4 + k * 3}px"></span>`).join("")}</div>`;
+}
+
+function renderAdd() {
+  const el = $("addBody");
+  if (S.error) { el.innerHTML = `<p class="err">${esc(S.error)}</p>`; return; }
+  const job = S.job;
+  if (job) {
+    const key = JSON.stringify(job);
+    if (key === lastJobKey) return;
+    lastJobKey = key;
+    const steps = job.steps.map((s) => {
+      const mark = { ok: "&#10003;", warn: "!", fail: "&#10005;", run: "" }[s.state];
+      const bar = s.state === "run" && job.percent != null && /firmware/i.test(s.text) ? `<div class="bar"><i style="width:${job.percent}%"></i></div>` : "";
+      return `<li class="s-${s.state}"><span class="dot">${mark}</span><span>${esc(s.text)}</span></li>${bar}`;
+    }).join("");
+    const after = job.done ? `<div class="result"><button id="again">${job.ok ? "Add another node" : "Try again"}</button></div>` : "";
+    el.innerHTML = `<ol class="steps">${steps}</ol>${after}`;
+    if (job.done) $("again").onclick = async () => { await api("api/job/clear", {}); lastJobKey = ""; await refresh(); };
+    return;
+  }
+  lastJobKey = "";
+  let html = "";
+  if (!S.wifi) html += `<div class="callout"><span>${ICON.wifi}</span><div><b>First, the WiFi the nodes should join</b>In Home Assistant: Settings &rsaquo; Apps &rsaquo; RuView &rsaquo; Configuration. Fill in <i>WiFi name</i> and <i>WiFi password</i> (2.4 GHz), save, and come back here.</div></div>`;
+  const ready = S.boards.filter((b) => b.state === "ready");
+  if (!S.boards.length) {
+    html += `<div class="empty"><span class="pulse"></span><div>Plug an ESP32-S3 into the Home Assistant box with a USB data cable. It shows up here by itself.</div></div>`;
+  } else {
+    html += S.boards.map((b) => {
+      if (b.state === "checking") return `<div class="board"><span class="ic">${ICON.chip}</span><div><div class="t">Board found</div><div class="s">Checking what it is&hellip;</div></div></div>`;
+      if (b.state === "added") return `<div class="board"><span class="ic">${ICON.wifi}</span><div><div class="t">Node ${esc(b.node)} is set up for the ${esc(b.room)}</div><div class="s">Unplug it and put it in the room. It keeps its settings.</div></div></div>`;
+      if (b.state === "ready") return `<div class="board"><span class="ic">${ICON.chip}</span><div><div class="t">${esc(b.chip)} &middot; ${esc(b.flash_mb)} MB</div><div class="s">Ready &middot; RuView ${esc(b.firmware)} will be installed</div></div></div>`;
+      return `<div class="board bad"><span class="ic">${ICON.chip}</span><div><div class="t">${esc(b.chip || "Board")} can't be used</div><div class="s">${esc(b.message)}</div></div></div>`;
+    }).join("");
+  }
+  if (ready.length) {
+    html += `<div class="sub" style="margin-bottom:8px">Which room is it going in?</div><div class="rooms">` +
+      S.areas.map((a) => `<button data-a="${esc(a.area_id)}" aria-pressed="${a.area_id === room}">${esc(a.name)}</button>`).join("") + `</div>`;
+    const name = (S.areas.find((a) => a.area_id === room) || {}).name;
+    html += `<button class="go" id="go" ${room && S.wifi && !busy ? "" : "disabled"}>${name ? `Add to ${esc(name)}` : "Pick a room"}</button>`;
+  }
+  el.innerHTML = html;
+  el.querySelectorAll(".rooms button").forEach((b) => b.onclick = () => { room = b.dataset.a; renderAdd(); });
+  const go = $("go");
+  if (go) go.onclick = async () => {
+    busy = true; go.disabled = true;
+    const r = await api("api/add", { port: ready[0].port, area_id: room });
+    busy = false;
+    if (r.error) alertBox(r.error); else await refresh();
+  };
+}
+
+function alertBox(text) { $("addBody").insertAdjacentHTML("afterbegin", `<p class="err">${esc(text)}</p>`); }
+
+function renderNodes() {
+  const el = $("nodes");
+  if (S.error) { el.innerHTML = ""; return; }
+  if (!S.nodes.length) { el.innerHTML = `<p class="sub">None yet. The first one you add appears here.</p>`; return; }
+  const opts = (sel) => `<option value="">${sel ? "Move to&hellip;" : "Choose a room&hellip;"}</option>` + S.areas.map((a) => `<option value="${esc(a.area_id)}">${esc(a.name)}</option>`).join("");
+  el.innerHTML = S.nodes.map((n) => {
+    const where = n.room ? esc(n.room) : "No room yet";
+    const what = !n.live ? "Offline: not sending" : n.presence === true ? "Someone there" : n.presence === false ? "Clear" : "Live";
+    return `<div class="row ${n.live ? "" : "off"}"><span class="ic">${n.live ? ICON.wifi : ICON.off}</span>
+      <div class="main"><div class="name">${where}</div><div class="meta">Node ${n.node} &middot; ${what}</div></div>
+      ${n.live ? bars(n.rssi) : ""}<select data-n="${n.node}" aria-label="Move node ${n.node}">${opts(!!n.room)}</select></div>`;
+  }).join("");
+  el.querySelectorAll("select").forEach((s) => s.onchange = async () => {
+    if (!s.value) return;
+    s.disabled = true;
+    const r = await api("api/assign", { node: Number(s.dataset.n), area_id: s.value });
+    if (r.error) alertBox(r.error);
+    await refresh();
+  });
+}
+
+async function refresh() {
+  try { S = await api("api/state"); } catch (e) { S = { error: "Can't reach the RuView app.", boards: [], areas: [], nodes: [] }; }
+  S.boards = S.boards || []; S.areas = S.areas || []; S.nodes = S.nodes || [];
+  if (!document.activeElement || document.activeElement.tagName !== "SELECT") renderNodes();
+  renderAdd();
+}
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

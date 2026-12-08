@@ -5,9 +5,21 @@ WiFi presence sensing for Home Assistant. ESP32 nodes measure how people disturb
 ## Setup
 
 1. Install the **Mosquitto broker** app. RuView finds it automatically; without it you still get the panel but no entities.
-2. Set **Allowed node addresses** to your nodes' IPs or LAN range (default `192.168.1.0/24`), then start the app.
-3. Add each ESP32-S3 or C6 node with the KEEP node tool (`phase4-presence/ruview-nodes` in the KEEP pack): plug it into a PC, run **Add RuView node**, pick the room. It flashes the firmware, points the node at this Home Assistant on UDP port **5005**, and files the node under that room as `RuView <Room> node <N>`.
-4. To do it by hand instead: flash RuView firmware, run RuView's `provision.py --target-ip <ha-ip> --node-id <N>`, then put the `RuView node …` device (Settings > Devices > MQTT) in its area.
+2. In this app's **Configuration**, fill in **WiFi name** and **WiFi password** (the 2.4 GHz network the nodes join). Leave **Allowed node addresses** as your LAN range (default `192.168.1.0/24`). Start the app.
+
+## Adding a node
+
+1. Plug an ESP32-S3 (or C6) into the Home Assistant machine with a USB data cable.
+2. Open **RuView** in the Home Assistant sidebar. The board shows up by itself.
+3. Tap the room it's going in, then **Add to <Room>**.
+
+The app installs the RuView firmware (built into the app, so no internet needed), gives the node the next free number, points it at this Home Assistant, waits for Home Assistant to discover it, and files it in that room as `RuView <Room> node <N>`. When it says **Done**, unplug it and put it in the room. A board you've added before keeps its old number.
+
+**Your nodes**, on the same page, lists every node with its room, whether it's live, its signal and whether it sees someone. Use **Move to…** to put a node in a different room. **Live view** at the top opens the RuView sensing view.
+
+New nodes get the elder-care analytics (possible distress, inactivity, no movement, fall risk) turned off, because they fire on normal family life. Turn on **Keep elder-care alerts** to leave them on.
+
+If a board can't be used (an ESP32-C3 or the original ESP32, for example) the page says so. RuView firmware runs on ESP32-S3 and C6 only.
 
 ## Privacy
 

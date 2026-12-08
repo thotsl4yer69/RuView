@@ -1,5 +1,5 @@
 name: RuView
-version: "0.9.6-1"
+version: "0.9.6-2"
 slug: ruview
 description: WiFi CSI presence sensing (RuView) with Home Assistant MQTT discovery. Local only, privacy mode on by default.
 url: https://github.com/thotsl4yer69/RuView/tree/ha-app
@@ -9,9 +9,12 @@ arch:
 init: false
 startup: services
 ingress: true
-ingress_entry: ui/
+ingress_entry: nodes/
 panel_icon: mdi:wifi-marker
 panel_title: RuView
+hassio_api: true
+homeassistant_api: true
+uart: true
 ports:
   5005/udp: 5005
 ports_description:
@@ -26,6 +29,11 @@ options:
   mqtt_client_id: ""
   node_positions: ""
   log_level: info
+  wifi_ssid: ""
+  wifi_password: ""
+  firmware: "0.8.8"
+  node_target_ip: ""
+  all_entities: false
 schema:
   source: list(esp32|auto|simulated)
   udp_allow:
@@ -34,3 +42,8 @@ schema:
   mqtt_client_id: str?
   node_positions: str?
   log_level: list(trace|debug|info|warn|error)
+  wifi_ssid: str?
+  wifi_password: password?
+  firmware: list(0.8.8|0.8.16)
+  node_target_ip: str?
+  all_entities: bool

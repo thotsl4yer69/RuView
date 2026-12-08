@@ -1,0 +1,4 @@
+esptool==5.7.0
+pyserial==3.5
+esp-idf-nvs-partition-gen==0.4.0
+aiohttp==3.14.5
